@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <stdexcept>
 using namespace std;
 
 class BigInt {
@@ -39,6 +40,76 @@ class BigInt {
             return -1;
         }
         return 0;
+    }
+
+    // Compare two non-negative digit strings (no leading zeros)
+    // Returns: 1 if a > b, 0 if equal, -1 if a < b
+    static int compareDigits(const string& a, const string& b) {
+        if (a.length() != b.length()) {
+            return a.length() > b.length() ? 1 : -1;
+        }
+        if (a > b) return 1;
+        if (a < b) return -1;
+        return 0;
+    }
+
+    // Subtract two non-negative digit strings, assumes a >= b
+    static string subtractDigits(const string& a, const string& b) {
+        string result = a;
+        int borrow = 0;
+        int j = (int)b.length() - 1;
+        for (int i = (int)a.length() - 1; i >= 0; i--) {
+            int digit = (a[i] - '0') - borrow;
+            if (j >= 0) {
+                digit -= (b[j] - '0');
+                j--;
+            }
+            if (digit < 0) {
+                digit += 10;
+                borrow = 1;
+            }
+            else {
+                borrow = 0;
+            }
+            result[i] = digit + '0';
+        }
+        // Strip leading zeros
+        int k = 0;
+        while (k < (int)result.length() - 1 && result[k] == '0') {
+            k++;
+        }
+        return result.substr(k);
+    }
+
+    // Long division on magnitudes: dividend / divisor
+    // Fills quotient and remainder (both non-negative digit strings)
+    static void divideDigits(const string& dividend, const string& divisor,
+                             string& quotient, string& remainder) {
+        quotient = "";
+        remainder = "0";
+        for (int i = 0; i < (int)dividend.length(); i++) {
+            // Bring down the next digit
+            if (remainder == "0") {
+                remainder = string(1, dividend[i]);
+            }
+            else {
+                remainder += dividend[i];
+            }
+
+            // Count how many times divisor fits into remainder (0..9)
+            int count = 0;
+            while (compareDigits(remainder, divisor) >= 0) {
+                remainder = subtractDigits(remainder, divisor);
+                count++;
+            }
+            quotient += (char)(count + '0');
+        }
+        // Strip leading zeros from quotient
+        int k = 0;
+        while (k < (int)quotient.length() - 1 && quotient[k] == '0') {
+            k++;
+        }
+        quotient = quotient.substr(k);
     }
 
 public:
@@ -183,15 +254,39 @@ public:
     return *this;
     }
 
-    // Division assignment operator (x /= y)
+    
     BigInt& operator/=(const BigInt& other) {
-        // TODO: Implement this operator
+        if (other.number == "0") {
+            throw runtime_error("Division by zero");
+        }
+
+        // Copy first in case other is *this (x /= x)
+        string divisor = other.number;
+        bool resultNegative = (isNegative != other.isNegative);
+
+        string quotient, remainder;
+        divideDigits(number, divisor, quotient, remainder);
+
+        number = quotient;
+        isNegative = resultNegative;
+        removeLeadingZeros();  // also clears the sign if result is 0
         return *this;
     }
 
-    // Modulus assignment operator (x %= y)
+     
     BigInt& operator%=(const BigInt& other) {
-        // TODO: Implement this operator
+        if (other.number == "0") {
+            throw runtime_error("Modulus by zero");
+        }
+
+        string divisor = other.number;
+
+        string quotient, remainder;
+        divideDigits(number, divisor, quotient, remainder);
+
+        number = remainder;
+        // isNegative stays the same as the dividend
+        removeLeadingZeros();  // also clears the sign if result is 0
         return *this;
     }
 
@@ -296,16 +391,14 @@ BigInt operator*(BigInt lhs, const BigInt& rhs) {
 
 // Binary division operator (x / y)
 BigInt operator/(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs /= rhs;
+    return lhs;
 }
 
 // Binary modulus operator (x % y)
 BigInt operator%(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
-    return result;
+    lhs %= rhs;
+    return lhs;
 }
 
 // Inequality comparison operator (x != y)
