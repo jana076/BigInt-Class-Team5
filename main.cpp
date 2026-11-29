@@ -225,19 +225,27 @@ public:
 
     // Convert BigInt to string representation
     string toString() const {
-        // TODO: Implement this function
-        return "";
+        if (isNegative && number != "0")
+            return "-" + number;
+        else
+            return number;
     }
 
     // Output stream operator (for printing)
     friend ostream& operator<<(ostream& os, const BigInt& num) {
-        // TODO: Implement this operator
+        if (isNegative && num.number != "0")
+            os << -num.number << endl;
+        else
+            os << num.number << endl;
         return os;
     }
 
     // Input stream operator (for reading from input)
     friend istream& operator>>(istream& is, BigInt& num) {
-        // TODO: Implement this operator
+        string inputStr;
+        is >> inputStr;
+        BigInt temp(inputStr);
+        num = temp;
         return is;
     }
 
@@ -265,60 +273,60 @@ public:
         }
     }
 
-    // Binary addition operator (x + y)
-    BigInt operator+(BigInt lhs, const BigInt& rhs) {
+};
+// Binary addition operator (x + y)
+BigInt operator+(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-    // Binary subtraction operator (x - y)
-    BigInt operator-(BigInt lhs, const BigInt& rhs) {
+// Binary subtraction operator (x - y)
+BigInt operator-(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-    // Binary multiplication operator (x * y)
-    BigInt operator*(BigInt lhs, const BigInt& rhs) {
+// Binary multiplication operator (x * y)
+BigInt operator*(BigInt lhs, const BigInt& rhs) {
     lhs *= rhs;
     return lhs;
 }
 
-    // Binary division operator (x / y)
-    BigInt operator/(BigInt lhs, const BigInt& rhs) {
+// Binary division operator (x / y)
+BigInt operator/(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-    // Binary modulus operator (x % y)
-    BigInt operator%(BigInt lhs, const BigInt& rhs) {
+// Binary modulus operator (x % y)
+BigInt operator%(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-    // Inequality comparison operator (x != y)
-    friend bool operator!=(const BigInt& lhs, const BigInt& rhs) {
+// Inequality comparison operator (x != y)
+bool operator!=(const BigInt& lhs, const BigInt& rhs) {
     return !(lhs == rhs);
 }
 
-    // Less-than-or-equal comparison operator (x <= y)
-    friend bool operator<=(const BigInt& lhs, const BigInt& rhs) {
-        return(lhs < rhs) || (lhs == rhs);
-    }
-
-    // Greater-than comparison operator (x > y)
-    friend bool operator>(const BigInt& lhs, const BigInt& rhs) {
-        return !(lhs <= rhs);
-    }
-
-    // Greater-than-or-equal comparison operator (x >= y)
-    friend bool operator>=(const BigInt& lhs, const BigInt& rhs) {
-        return!(lhs < rhs);
+// Less-than-or-equal comparison operator (x <= y)
+bool operator<=(const BigInt& lhs, const BigInt& rhs) {
+    return(lhs < rhs) || (lhs == rhs);
 }
-};
+
+// Greater-than comparison operator (x > y)
+bool operator>(const BigInt& lhs, const BigInt& rhs) {
+    return !(lhs <= rhs);
+}
+
+// Greater-than-or-equal comparison operator (x >= y)
+bool operator>=(const BigInt& lhs, const BigInt& rhs) {
+    return!(lhs < rhs);
+}
 
 int main() {
     cout << "=== BigInt Class Test Program ===" << endl << endl;
