@@ -197,27 +197,29 @@ public:
 
     // Pre-increment operator (++x)
     BigInt& operator++() {
-        // TODO: Implement this operator
+        *this += BigInt(1);
         return *this;
     }
 
     // Post-increment operator (x++)
     BigInt operator++(int) {
         BigInt temp;
-        // TODO: Implement this operator
+        temp = *this;
+        ++*this;
         return temp;
     }
 
     // Pre-decrement operator (--x)
     BigInt& operator--() {
-        // TODO: Implement this operator
+        *this -= BigInt(1);
         return *this;
     }
 
     // Post-decrement operator (x--)
     BigInt operator--(int) {
         BigInt temp;
-        // TODO: Implement this operator
+        temp = *this;
+        --*this;
         return temp;
     }
 
@@ -240,79 +242,83 @@ public:
     }
 
     // Friend declarations for comparison operators
-    friend bool operator==(const BigInt& lhs, const BigInt& rhs);
-    friend bool operator<(const BigInt& lhs, const BigInt& rhs);
-};
+    friend bool operator==(const BigInt& lhs, const BigInt& rhs) {
+        if (lhs.isNegative != rhs.isNegative) return false;
+        return lhs.number == rhs.number;
+    }
+    friend bool operator<(const BigInt& lhs, const BigInt& rhs) {
+        if (lhs.isNegative && !rhs.isNegative)
+            return true;
+        else if (!lhs.isNegative && rhs.isNegative)
+            return false;
+        else if (lhs.isNegative && rhs.isNegative) {
+            if (lhs.compareMagnitude(rhs) == 1)
+                return true;
+            else
+                return false;
+        }
+        else {
+            if (lhs.compareMagnitude(rhs) == -1)
+                return true;
+            else 
+                return false;
+        }
+    }
 
-// Binary addition operator (x + y)
-BigInt operator+(BigInt lhs, const BigInt& rhs) {
+    // Binary addition operator (x + y)
+    BigInt operator+(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-// Binary subtraction operator (x - y)
-BigInt operator-(BigInt lhs, const BigInt& rhs) {
+    // Binary subtraction operator (x - y)
+    BigInt operator-(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-// Binary multiplication operator (x * y)
-BigInt operator*(BigInt lhs, const BigInt& rhs) {
+    // Binary multiplication operator (x * y)
+    BigInt operator*(BigInt lhs, const BigInt& rhs) {
     lhs *= rhs;
     return lhs;
 }
 
-// Binary division operator (x / y)
-BigInt operator/(BigInt lhs, const BigInt& rhs) {
+    // Binary division operator (x / y)
+    BigInt operator/(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-// Binary modulus operator (x % y)
-BigInt operator%(BigInt lhs, const BigInt& rhs) {
+    // Binary modulus operator (x % y)
+    BigInt operator%(BigInt lhs, const BigInt& rhs) {
     BigInt result;
     // TODO: Implement this operator
     return result;
 }
 
-// Equality comparison operator (x == y)
-bool operator==(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    // Inequality comparison operator (x != y)
+    friend bool operator!=(const BigInt& lhs, const BigInt& rhs) {
+    return !(lhs == rhs);
 }
 
-// Inequality comparison operator (x != y)
-bool operator!=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
-}
+    // Less-than-or-equal comparison operator (x <= y)
+    friend bool operator<=(const BigInt& lhs, const BigInt& rhs) {
+        return(lhs < rhs) || (lhs == rhs);
+    }
 
-// Less-than comparison operator (x < y)
-bool operator<(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
-}
+    // Greater-than comparison operator (x > y)
+    friend bool operator>(const BigInt& lhs, const BigInt& rhs) {
+        return !(lhs <= rhs);
+    }
 
-// Less-than-or-equal comparison operator (x <= y)
-bool operator<=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
+    // Greater-than-or-equal comparison operator (x >= y)
+    friend bool operator>=(const BigInt& lhs, const BigInt& rhs) {
+        return!(lhs < rhs);
 }
-
-// Greater-than comparison operator (x > y)
-bool operator>(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
-}
-
-// Greater-than-or-equal comparison operator (x >= y)
-bool operator>=(const BigInt& lhs, const BigInt& rhs) {
-    // TODO: Implement this operator
-    return false;
-}
+};
 
 int main() {
     cout << "=== BigInt Class Test Program ===" << endl << endl;
@@ -380,3 +386,8 @@ int main() {
 
     return 0;
 }
+
+
+
+
+
