@@ -42,74 +42,64 @@ class BigInt {
         return 0;
     }
 
-    // Compare two non-negative digit strings (no leading zeros)
-    // Returns: 1 if a > b, 0 if equal, -1 if a < b
-    static int compareDigits(const string& a, const string& b) {
-        if (a.length() != b.length()) {
-            return a.length() > b.length() ? 1 : -1;
-        }
+    static int compareStrings(const string& a, const string& b) {
+        if (a.length() > b.length()) return 1;
+        if (a.length() < b.length()) return -1;
         if (a > b) return 1;
         if (a < b) return -1;
         return 0;
     }
 
-    // Subtract two non-negative digit strings, assumes a >= b
-    static string subtractDigits(const string& a, const string& b) {
-        string result = a;
+    static string subtractStrings(const string& a, const string& b) {
+        string res = a;
         int borrow = 0;
         int j = (int)b.length() - 1;
         for (int i = (int)a.length() - 1; i >= 0; i--) {
-            int digit = (a[i] - '0') - borrow;
+            int d = (a[i] - '0') - borrow;
             if (j >= 0) {
-                digit -= (b[j] - '0');
+                d -= (b[j] - '0');
                 j--;
             }
-            if (digit < 0) {
-                digit += 10;
+            if (d < 0) {
+                d += 10;
                 borrow = 1;
             }
             else {
                 borrow = 0;
             }
-            result[i] = digit + '0';
+            res[i] = d + '0';
         }
-        // Strip leading zeros
         int k = 0;
-        while (k < (int)result.length() - 1 && result[k] == '0') {
+        while (k < (int)res.length() - 1 && res[k] == '0') {
             k++;
         }
-        return result.substr(k);
+        return res.substr(k);
     }
 
-    // Long division on magnitudes: dividend / divisor
-    // Fills quotient and remainder (both non-negative digit strings)
-    static void divideDigits(const string& dividend, const string& divisor,
-                             string& quotient, string& remainder) {
-        quotient = "";
-        remainder = "0";
+    static void divideStrings(const string& dividend, const string& divisor,
+                              string& q, string& r) {
+        q = "";
+        r = "0";
         for (int i = 0; i < (int)dividend.length(); i++) {
-            // Bring down the next digit
-            if (remainder == "0") {
-                remainder = string(1, dividend[i]);
+            if (r == "0") {
+                r = string(1, dividend[i]);
             }
             else {
-                remainder += dividend[i];
+                r += dividend[i];
             }
 
-            // Count how many times divisor fits into remainder (0..9)
-            int count = 0;
-            while (compareDigits(remainder, divisor) >= 0) {
-                remainder = subtractDigits(remainder, divisor);
-                count++;
+            int cnt = 0;
+            while (compareStrings(r, divisor) >= 0) {
+                r = subtractStrings(r, divisor);
+                cnt++;
             }
-            quotient += (char)(count + '0');
+            q += (char)(cnt + '0');
         }
-        // Strip leading zeros from quotient
         int k = 0;
-        while (k < (int)quotient.length() - 1 && quotient[k] == '0') {
+        while (k < (int)q.length() - 1 && q[k] == '0') {
             k++;
         }
-        quotient = quotient.substr(k);
+        q = q.substr(k);
     }
 
 public:
@@ -186,94 +176,179 @@ public:
     // Unary negation operator (-x)
     BigInt operator-() const {
         BigInt result;
-        // TODO: Implement negation logic
+        result.number = number;
+        if (number == "0") {
+            result.isNegative = false;
+        }
+        else {
+            result.isNegative = !isNegative;
+        }
         return result;
     }
 
     // Unary plus operator (+x)
     BigInt operator+() const {
         BigInt result;
-        // TODO: Implement this operator
+        result.number = number;
+        result.isNegative = isNegative;
         return result;
     }
 
     // Addition assignment operator (x += y)
     BigInt& operator+=(const BigInt& other) {
-        // TODO: Implement this operator
+        string a = number;
+        string b = other.number;
+
+        bool signA = isNegative;
+        bool signB = other.isNegative;
+
+        if (signA == signB) {
+            string result = "";
+            int carry = 0;
+
+            int i = (int)a.length() - 1;
+            int j = (int)b.length() - 1;
+
+            while (i >= 0 || j >= 0 || carry) {
+                int sum = carry;
+
+                if (i >= 0) {
+                    sum += a[i] - '0';
+                    i--;
+                }
+
+                if (j >= 0) {
+                    sum += b[j] - '0';
+                    j--;
+                }
+
+                result = char(sum % 10 + '0') + result;
+                carry = sum / 10;
+            }
+
+            number = result;
+            isNegative = signA;
+        }
+        else {
+            int comparison = compareMagnitude(other);
+
+            if (comparison == 0) {
+                number = "0";
+                isNegative = false;
+            }
+            else {
+                string larger, smaller;
+
+                if (comparison > 0) {
+                    larger = a;
+                    smaller = b;
+                    isNegative = signA;
+                }
+                else {
+                    larger = b;
+                    smaller = a;
+                    isNegative = signB;
+                }
+
+                string result = "";
+                int borrow = 0;
+
+                int i = (int)larger.length() - 1;
+                int j = (int)smaller.length() - 1;
+
+                while (i >= 0) {
+                    int digit1 = larger[i] - '0' - borrow;
+                    int digit2 = (j >= 0) ? smaller[j] - '0' : 0;
+
+                    borrow = 0;
+
+                    if (digit1 < digit2) {
+                        digit1 += 10;
+                        borrow = 1;
+                    }
+
+                    result = char(digit1 - digit2 + '0') + result;
+
+                    i--;
+                    j--;
+                }
+
+                number = result;
+            }
+        }
+
+        removeLeadingZeros();
+
         return *this;
     }
 
     // Subtraction assignment operator (x -= y)
     BigInt& operator-=(const BigInt& other) {
-        // TODO: Implement this operator
+        BigInt temp = -other;
+        *this += temp;
         return *this;
     }
 
     // Multiplication assignment operator (x *= y)
     BigInt& operator*=(const BigInt& other) {
+        if (number == "0" || other.number == "0") {
+            number = "0";
+            isNegative = false;
+            return *this;
+        }
 
-    if (number == "0" || other.number == "0") {
-        number = "0";
-        isNegative = false;
+        bool sign = (isNegative != other.isNegative);
+
+        int n = (int)number.length();
+        int m = (int)other.number.length();
+
+        string result(n + m, '0');
+
+        for (int i = n - 1; i >= 0; i--) {
+            int carry = 0;
+
+            for (int j = m - 1; j >= 0; j--) {
+                int digit1 = number[i] - '0';
+                int digit2 = other.number[j] - '0';
+
+                int sum = digit1 * digit2
+                        + (result[i + j + 1] - '0')
+                        + carry;
+
+                result[i + j + 1] = (sum % 10) + '0';
+                carry = sum / 10;
+            }
+
+            result[i] = carry + '0';
+        }
+
+        number = result;
+        isNegative = sign;
+
+        removeLeadingZeros();
+
         return *this;
     }
 
-    bool resultNegative = (isNegative != other.isNegative);
-
-    int n = number.length();
-    int m = other.number.length();
-
-    string result(n + m, '0');
-
-    for (int i = n - 1; i >= 0; i--) {
-
-        int carry = 0;
-
-        for (int j = m - 1; j >= 0; j--) {
-
-            int digit1 = number[i] - '0';
-            int digit2 = other.number[j] - '0';
-
-            int sum = digit1 * digit2
-                    + (result[i + j + 1] - '0')
-                    + carry;
-
-            result[i + j + 1] = (sum % 10) + '0';
-
-            carry = sum / 10;
-        }
-
-        result[i] = carry + '0';
-    }
-
-    number = result;
-    isNegative = resultNegative;
-
-    removeLeadingZeros();
-
-    return *this;
-    }
-
-    
+    // Division assignment operator (x /= y)
     BigInt& operator/=(const BigInt& other) {
         if (other.number == "0") {
             throw runtime_error("Division by zero");
         }
 
-        // Copy first in case other is *this (x /= x)
         string divisor = other.number;
-        bool resultNegative = (isNegative != other.isNegative);
+        bool sign = (isNegative != other.isNegative);
 
-        string quotient, remainder;
-        divideDigits(number, divisor, quotient, remainder);
+        string q, r;
+        divideStrings(number, divisor, q, r);
 
-        number = quotient;
-        isNegative = resultNegative;
-        removeLeadingZeros();  // also clears the sign if result is 0
+        number = q;
+        isNegative = sign;
+        removeLeadingZeros();
         return *this;
     }
 
-     
+    // Modulus assignment operator (x %= y)
     BigInt& operator%=(const BigInt& other) {
         if (other.number == "0") {
             throw runtime_error("Modulus by zero");
@@ -281,12 +356,11 @@ public:
 
         string divisor = other.number;
 
-        string quotient, remainder;
-        divideDigits(number, divisor, quotient, remainder);
+        string q, r;
+        divideStrings(number, divisor, q, r);
 
-        number = remainder;
-        // isNegative stays the same as the dividend
-        removeLeadingZeros();  // also clears the sign if result is 0
+        number = r;
+        removeLeadingZeros();
         return *this;
     }
 
@@ -328,10 +402,10 @@ public:
 
     // Output stream operator (for printing)
     friend ostream& operator<<(ostream& os, const BigInt& num) {
-        if (isNegative && num.number != "0")
-            os << -num.number << endl;
+        if (num.isNegative && num.number != "0")
+            os << "-" << num.number;
         else
-            os << num.number << endl;
+            os << num.number;
         return os;
     }
 
@@ -345,60 +419,49 @@ public:
     }
 
     // Friend declarations for comparison operators
-    friend bool operator==(const BigInt& lhs, const BigInt& rhs) {
-        if (lhs.isNegative != rhs.isNegative) return false;
-        return lhs.number == rhs.number;
-    }
-    friend bool operator<(const BigInt& lhs, const BigInt& rhs) {
-        if (lhs.isNegative && !rhs.isNegative)
-            return true;
-        else if (!lhs.isNegative && rhs.isNegative)
-            return false;
-        else if (lhs.isNegative && rhs.isNegative) {
-            if (lhs.compareMagnitude(rhs) == 1)
-                return true;
-            else
-                return false;
-        }
-        else {
-            if (lhs.compareMagnitude(rhs) == -1)
-                return true;
-            else 
-                return false;
-        }
-    }
-
+    friend bool operator==(const BigInt& lhs, const BigInt& rhs);
+    friend bool operator<(const BigInt& lhs, const BigInt& rhs);
 };
+
 // Binary addition operator (x + y)
 BigInt operator+(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
+    BigInt result = lhs;
+    result += rhs;
     return result;
 }
 
 // Binary subtraction operator (x - y)
 BigInt operator-(BigInt lhs, const BigInt& rhs) {
-    BigInt result;
-    // TODO: Implement this operator
+    BigInt result = lhs;
+    result -= rhs;
     return result;
 }
 
 // Binary multiplication operator (x * y)
 BigInt operator*(BigInt lhs, const BigInt& rhs) {
-    lhs *= rhs;
-    return lhs;
+    BigInt result = lhs;
+    result *= rhs;
+    return result;
 }
 
 // Binary division operator (x / y)
 BigInt operator/(BigInt lhs, const BigInt& rhs) {
-    lhs /= rhs;
-    return lhs;
+    BigInt result = lhs;
+    result /= rhs;
+    return result;
 }
 
 // Binary modulus operator (x % y)
 BigInt operator%(BigInt lhs, const BigInt& rhs) {
-    lhs %= rhs;
-    return lhs;
+    BigInt result = lhs;
+    result %= rhs;
+    return result;
+}
+
+// Equality comparison operator (x == y)
+bool operator==(const BigInt& lhs, const BigInt& rhs) {
+    if (lhs.isNegative != rhs.isNegative) return false;
+    return lhs.number == rhs.number;
 }
 
 // Inequality comparison operator (x != y)
@@ -406,9 +469,29 @@ bool operator!=(const BigInt& lhs, const BigInt& rhs) {
     return !(lhs == rhs);
 }
 
+// Less-than comparison operator (x < y)
+bool operator<(const BigInt& lhs, const BigInt& rhs) {
+    if (lhs.isNegative && !rhs.isNegative)
+        return true;
+    else if (!lhs.isNegative && rhs.isNegative)
+        return false;
+    else if (lhs.isNegative && rhs.isNegative) {
+        if (lhs.compareMagnitude(rhs) == 1)
+            return true;
+        else
+            return false;
+    }
+    else {
+        if (lhs.compareMagnitude(rhs) == -1)
+            return true;
+        else
+            return false;
+    }
+}
+
 // Less-than-or-equal comparison operator (x <= y)
 bool operator<=(const BigInt& lhs, const BigInt& rhs) {
-    return(lhs < rhs) || (lhs == rhs);
+    return (lhs < rhs) || (lhs == rhs);
 }
 
 // Greater-than comparison operator (x > y)
@@ -418,16 +501,12 @@ bool operator>(const BigInt& lhs, const BigInt& rhs) {
 
 // Greater-than-or-equal comparison operator (x >= y)
 bool operator>=(const BigInt& lhs, const BigInt& rhs) {
-    return!(lhs < rhs);
+    return !(lhs < rhs);
 }
 
 int main() {
     cout << "=== BigInt Class Test Program ===" << endl << endl;
-    cout << "NOTE: All functions are currently empty." << endl;
-    cout << "Your task is to implement ALL the functions above." << endl;
-    cout << "The tests below will work once you implement them correctly." << endl << endl;
 
-    /*
     // Test 1: Constructors and basic output
     cout << "1. Constructors and output:" << endl;
     BigInt a(12345);              // Should create BigInt from integer
@@ -483,12 +562,6 @@ int main() {
     cout << "Negative multiplication: " << BigInt(-5) * BigInt(3) << endl;  // Should be "-15"
     cout << "Negative division: " << BigInt(-10) / BigInt(3) << endl;       // Should be "-3"
     cout << "Negative modulus: " << BigInt(-10) % BigInt(3) << endl;        // Should be "-1"
-    */
 
     return 0;
 }
-
-
-
-
-
